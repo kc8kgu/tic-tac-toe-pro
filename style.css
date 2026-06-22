@@ -257,9 +257,8 @@ h1 {
 }
 
 .cell.winner {
-    background: var(--success);
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(22, 163, 74, 0.18);
+    border-color: var(--success);
     box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2), var(--cell-shadow);
     animation: winnerPulse 1s infinite;
 }
@@ -312,8 +311,8 @@ h1 {
 }
 
 .hint-btn {
-    background: var(--success);
-    color: #ffffff;
+    background: var(--hint);
+    color: #111827;
     border-color: transparent;
 }
 
@@ -328,7 +327,7 @@ h1 {
 }
 
 .hint-btn:hover {
-    background: #15803d;
+    background: #d97706;
 }
 
 .btn:active {

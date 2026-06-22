@@ -1,4 +1,5 @@
-const CACHE_NAME = 'tic-tac-toe-pro';
+const CACHE_VERSION = 1;
+const CACHE_NAME = `tic-tac-toe-pro-v${CACHE_VERSION}`;
 const APP_SHELL = [
     './',
     './index.html',

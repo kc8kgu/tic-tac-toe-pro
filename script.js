@@ -174,7 +174,7 @@ function findBestMove(board, player) {
 
     const nextBoard = [...board];
     nextBoard[index] = player;
-    const score = minimax(nextBoard, !isMaximizingPlayer);
+    const score = minimax(nextBoard, 0, 0, !isMaximizingPlayer);
 
     if (isMaximizingPlayer ? score > bestScore : score < bestScore) {
       bestScore = score;
@@ -185,7 +185,7 @@ function findBestMove(board, player) {
   return move;
 }
 
-function minimax(board, isMaximizing) {
+function minimax(board, alpha, beta, isMaximizing) {
   const result = evaluateBoard(board);
 
   if (result.winner === PLAYERS.O) return 10;
@@ -200,7 +200,9 @@ function minimax(board, isMaximizing) {
 
       const nextBoard = [...board];
       nextBoard[index] = PLAYERS.O;
-      bestScore = Math.max(bestScore, minimax(nextBoard, false));
+      bestScore = Math.max(bestScore, minimax(nextBoard, alpha, beta, false));
+      alpha = Math.max(alpha, bestScore);
+      if (beta <= alpha) break;
     }
 
     return bestScore;
@@ -213,7 +215,9 @@ function minimax(board, isMaximizing) {
 
     const nextBoard = [...board];
     nextBoard[index] = PLAYERS.X;
-    bestScore = Math.min(bestScore, minimax(nextBoard, true));
+    bestScore = Math.min(bestScore, minimax(nextBoard, alpha, beta, true));
+    beta = Math.min(beta, bestScore);
+    if (beta <= alpha) break;
   }
 
   return bestScore;
@@ -227,8 +231,14 @@ const STORAGE_KEYS = {
   scores: 'ttt-scores'
 };
 
+function getSystemTheme() {
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+  return 'dark';
+}
+
 function loadPreferences(storage = window.localStorage) {
-  const theme = storage.getItem(STORAGE_KEYS.theme) || 'dark';
+  const storedTheme = storage.getItem(STORAGE_KEYS.theme);
+  const theme = storedTheme || getSystemTheme();
   const sound = storage.getItem(STORAGE_KEYS.sound);
   const mode = normalizeMode(storage.getItem(STORAGE_KEYS.mode));
 
@@ -303,7 +313,7 @@ class TicTacToeController {
       preferences = loadPreferences();
     } catch {
       preferences = {
-        theme: 'dark',
+        theme: getSystemTheme(),
         soundEnabled: true,
         mode: GAME_MODES.AI,
         scores: createInitialScores()
@@ -344,7 +354,8 @@ class TicTacToeController {
       oScoreBox: document.getElementById('o-score-box'),
       xLabel: document.getElementById('x-label'),
       oLabel: document.getElementById('o-label'),
-      confetti: document.getElementById('confetti')
+      confetti: document.getElementById('confetti'),
+      soundIcon: document.querySelector('.sound-icon')
     };
 
     this.applyTheme(this.currentTheme);
@@ -475,6 +486,7 @@ class TicTacToeController {
   }
 
   resetScores() {
+    if (!window.confirm('Are you sure you want to reset all scores?')) return;
     this.state = resetScoresState(this.state);
     this.render();
     this.persistPreferences();
@@ -618,7 +630,7 @@ class TicTacToeController {
   }
 
   renderSoundToggle() {
-    const icon = this.elements.soundToggleBtn.querySelector('.sound-icon');
+    const icon = this.elements.soundIcon;
     icon.innerHTML = this.state.soundEnabled ? SOUND_ICONS.on : SOUND_ICONS.off;
     this.elements.soundToggleBtn.setAttribute(
       'aria-label',
@@ -649,7 +661,7 @@ class TicTacToeController {
   playSynthSound(type) {
     if (!this.state.soundEnabled) return;
 
-    if (!this.audioCtx) {
+    if (!this.audioCtx || this.audioCtx.state === 'closed') {
       this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
 
